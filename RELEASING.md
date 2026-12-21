@@ -12,36 +12,43 @@ another origin, so a bad release costs somebody their subscriptions rather than 
 git switch main && git pull
 git status --short              # must be clean
 git log $(git describe --tags --abbrev=0)..HEAD --oneline
+git switch -c release-<version>
 ```
 
 - [ ] Clean tree, on `main`, synced with origin.
 - [ ] Read the commit list above. It is the changelog and it decides the next number.
+- [ ] On a fresh `release-<version>` branch. The version bump is committed here, the tarball
+      is built from this branch, and it reaches `main` by pull request.
 
-Then prove you can actually publish, before anything else is built, deployed, or torn down.
+Then prove you can publish, before anything is built, deployed, or torn down. Everything
+after this section can pass and still end in a release npm refuses, and a refusal found last
+costs the QA deployment you were still using to verify things. Found here, it costs a minute.
+
+The npm account requires two-factor for sign-in and for every write, and its second factor
+is a passkey. There is no authenticator app, so a typed one-time code is always rejected
+with `EOTP`, and `--otp` is never the answer. Tokens that bypass two-factor are not used:
+npm ends direct publishing with them in January 2027.
+
+The publish credential is a browser session from `npm login`, kept in a file of its own for
+the length of one release. `npm login` writes it to the npm user config, so point that at a
+file outside the repo before signing in. It must not land in `~/.npmrc`.
 
 ```sh
-npm whoami                      # must not 401
-npm profile get                 # shows the two-factor mode
+export RC="${TMPDIR:-/tmp}/kukuroo-release.npmrc"
+export NPM_CONFIG_USERCONFIG="$RC"
+install -m 600 /dev/null "$RC"
+npm login                       # opens npmjs.com; sign in and confirm the passkey
+npm whoami                      # the maintainer
+npm profile get                 # two-factor auth: auth-and-writes
 ```
 
-- [ ] Logged in as the maintainer.
-- [ ] You can produce a working second factor **right now**, not in principle. With
-      `two-factor auth: auth-and-writes`, every publish needs a one-time password, and a
-      TOTP code is only valid if the clock on the device generating it is accurate. An
-      authenticator that has drifted emits codes that look fine and are rejected every time.
-- [ ] If you publish with a granular access token instead, confirm it exists, is scoped to
-      this package with write access, has 2FA bypass enabled, and has not expired.
-      `tools/npm-token.sh check` answers all of that in one call: it prints the account the
-      stored token authenticates as, and fails if the token is missing, wrong, or past its
-      date. The one in use is a 90-day token, so expiry is the way it will fail, and it will
-      fail on a day nothing else about the release looks different. Note that `npm token
-      create` cannot be used to make one, because creating a token is itself a write and
-      needs the very OTP you may be unable to produce. That one is made on the website.
+- [ ] `npm whoami` names the maintainer, and `npm config get userconfig` prints `$RC`.
+- [ ] `npm profile get` shows `two-factor auth: auth-and-writes`.
 
-This section is here because of the release that skipped it. Everything downstream passed,
-the QA Worker was torn down, and only then did four consecutive publishes fail on a second
-factor nobody had tested. The order matters: an unpublishable release discovered early costs
-a minute, and discovered last costs the deployment you were still using to verify things.
+From an agent's non-interactive shell, `npm login` needs no terminal: it prints its sign-in
+link either way and finishes by itself once the person signs in with the passkey, so run it
+in the background and hand them the link. An agent's shell may not keep `export`s between
+commands, so set `RC` in each command and pass `NPM_CONFIG_USERCONFIG="$RC"` explicitly.
 
 ## 2. Version
 
@@ -55,11 +62,13 @@ node -p "require('./package.json').version"
 - [ ] `package.json` version is greater than the published one.
 - [ ] `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json` carry the same version.
       `test/agent.test.mjs` asserts this, so a mismatch fails `npm test` rather than shipping.
+- [ ] The bump, with `package-lock.json`, is one commit on `release-<version>`, pushed, with
+      a pull request open against `main`. Do not merge it yet.
 
 ## 3. Build and correctness
 
 ```sh
-npm test                        # 213 assertions across 6 suites
+npm test
 npm run typecheck
 ```
 
@@ -167,7 +176,8 @@ with a real invite code, and the credentials file on disk is the only copy of a 
 that now has devices attached to it.
 
 Before deleting anything, re-read section 1. Tearing down while the publish is still unproven
-is what turns a credential problem into a lost test environment.
+is what turns a credential problem into a lost test environment. Run `npm whoami` against
+`$RC` again: a browser session expires on its own, and if it has, sign in again now.
 
 ```sh
 cd <qa-dir>
@@ -180,34 +190,44 @@ rm -rf <qa-dir>                                      # includes kukuroo.credenti
 - [ ] Worker deleted, and its hostname no longer answers.
 - [ ] KV namespace deleted. It is named `<worker>-kukuroo-subs` and wrangler creates it
       per Worker, so it does not disappear with the script.
-- [ ] Delete the Home Screen icon from any phone enrolled during the test. The subscription
-      is dead once the Worker is gone, but the icon stays and opens a broken page.
+- [ ] Undo every enrollment made during the test. The subscription is dead once the Worker
+      is gone, but what the browser kept stays behind: on an iPhone or iPad, delete the Home
+      Screen icon, which otherwise opens a broken page; in Safari on a Mac and in Firefox on
+      desktop or Android, remove the QA origin's notification permission in the browser's
+      site settings.
 - [ ] The QA `kukuroo.credentials.json` is gone. It is a real keypair, not a fixture.
 
 ## 9. Publish
 
+From the `release-<version>` branch, at the commit the pull request carries:
+
 ```sh
+export RC="${TMPDIR:-/tmp}/kukuroo-release.npmrc"
+export NPM_CONFIG_USERCONFIG="$RC"
+git status --short              # must be clean
+npm whoami                      # still the maintainer; if not, sign in as in section 1
 npm publish --dry-run
-npm publish --otp=<code>        # or via a granular token, below
+npm publish
 ```
 
-Publishing with a token. The token is meant to outlive the release. A plaintext copy of
-it sitting in `~/.npmrc` is not, which is what this avoids:
+In a terminal, npm prints `Authenticate your account at:` and an
+`https://www.npmjs.com/auth/cli/<id>` link, the person confirms the passkey in a browser,
+and npm finishes by itself.
+
+**From an agent's non-interactive shell.** npm offers the passkey for a publish only when
+both its stdin and its stdout are terminals. Without them it fails with `EOTP` at once and
+publishes nothing. Give it a pseudo-terminal with `script`, hold its stdin open, and run it
+in the background:
 
 ```sh
-tools/npm-token.sh set               # once, into the macOS login Keychain
-tools/npm-token.sh check             # confirm it authenticates before you need it
-tools/npm-token.sh run npm publish
+RC="${TMPDIR:-/tmp}/kukuroo-release.npmrc"
+sleep 600 | script -q "${TMPDIR:-/tmp}/kukuroo-publish.log" \
+  env NPM_CONFIG_USERCONFIG="$RC" npm publish --browser=false
+grep -o 'https://www.npmjs.com/auth/cli/[^[:space:]]*' "${TMPDIR:-/tmp}/kukuroo-publish.log"
 ```
 
-The script does the same thing by hand, if you would rather not store the token at all:
-
-```sh
-RC="$(mktemp -t npmrc-publish)" && chmod 600 "$RC"
-printf '//registry.npmjs.org/:_authToken=%s\n' "$TOKEN" > "$RC"
-NPM_CONFIG_USERCONFIG="$RC" npm publish
-rm -f "$RC"
-```
+Hand the link to the person, who confirms the passkey in a browser. npm then finishes on its
+own. Stop the background task as soon as it has, or the `sleep` runs out its ten minutes.
 
 - [ ] Published, and `npm view kukuroo --prefer-online version` reports the new number.
       Without `--prefer-online` this can report the old version for a while after a
@@ -222,22 +242,34 @@ cd "$(mktemp -d)" && npm init -y >/dev/null && npm i kukuroo@<version>
 ./node_modules/.bin/kukuroo init --help
 ```
 
-Then the tag, which points at the commit whose tree was published, not at wherever `main`
-has since moved:
+End the session. No publish credential outlives the release:
 
 ```sh
-git tag v<version> <commit> && git push origin main --tags
+npm logout                      # revokes the session and removes it from $RC
+rm -f "$RC" "${TMPDIR:-/tmp}/kukuroo-publish.log"
+unset NPM_CONFIG_USERCONFIG RC
 ```
 
+- [ ] `npm logout` succeeded and `$RC` is gone.
+- [ ] `grep _authToken ~/.npmrc` prints nothing. No step of this procedure writes there, so
+      a hit is a credential left by something else: revoke it on npmjs.com and delete it.
+
+Then the tag, which names the commit whose tree was published: the release commit on
+`release-<version>`, not the merge commit and not wherever `main` has since moved. Push the
+tag alone, since `main` only moves by pull request:
+
+```sh
+git tag v<version> <release-commit>
+git push origin v<version>
+```
+
+Then merge the pull request with a merge commit. A squash or rebase merge rewrites the
+release commit, leaving the tag on a commit `main` never contains.
+
 - [ ] Tag pushed, and it names the commit the tarball was built from.
+- [ ] Pull request merged with a merge commit, and `git merge-base --is-ancestor v<version>
+      origin/main` succeeds after `git fetch`.
 - [ ] `npx kukuroo@latest init --help` works from a directory with no checkout.
-- [ ] Nothing to revoke. The token is a granular one with a 90-day expiry, kept in the
-      Keychain between releases on purpose, so the release ends without touching it.
-      What that trades away is a date: once it expires, publishing fails until a
-      replacement is made on npmjs.com and stored with `tools/npm-token.sh set`. Ask
-      `tools/npm-token.sh check` in section 1, where a dead credential still costs a
-      minute, rather than here, where everything is already built and torn down.
-      `tools/npm-token.sh rm` is for retiring the arrangement, not for ending a release.
 
 ## 10. The GitHub release
 
@@ -247,7 +279,7 @@ wants to know whether to care.
 
 Do this after the tag is pushed. `gh release create` against a tag that does not exist
 on the remote creates one from the default branch, which is the mistake section 9 just
-took care to avoid: it would name whatever `main` is now, not the tree that was
+took care to avoid: it would name the merge commit on `main`, not the tree that was
 published.
 
 The commit range is the raw material, not the text. Read it and write prose:
