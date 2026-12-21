@@ -1,18 +1,18 @@
 ---
 name: kukuroo-notify
 description: >
-  Push a notification to the user's own phone through their Kukuroo Worker. Use when they ask to be
-  notified, pinged, buzzed, or sent a status update on their phone; name a time they want to be told
-  at; say they are stepping away from the monitor or will be afk; or mention Kukuroo. Also for
+  Push a notification to the user's own phone or computer through their Kukuroo Worker. Use when they
+  ask to be notified, pinged, buzzed, or sent a status update on their phone or computer; name a time
+  they want to be told at; say they are stepping away from the monitor or will be afk; or mention Kukuroo. Also for
   diagnosing a Kukuroo send that returned delivered 0.
 references:
   - payload
 ---
 
-# Notify the user on their phone
+# Notify the user on their phone or computer
 
 Kukuroo is the user's own Web Push service, running on their own Cloudflare Worker. One
-authenticated POST puts a notification on their phone. This skill is where the endpoint lives, plus
+authenticated POST puts a notification on their phone or computer. This skill is where the endpoint lives, plus
 the few rules whose failures are otherwise silent.
 
 Kukuroo is the pipe, not the errand. Spend a line or two on it and get back to the work the user
@@ -22,7 +22,7 @@ actually asked for.
 
 Send when the user asks for it:
 
-- a notification, ping, buzz, or status update **on their phone**
+- a notification, ping, buzz, or status update **on their phone or computer**
 - a time they want to be told at: "at 5pm", "in 30 minutes", "when the deploy lands"
 - leaving: "I'm stepping away", "off the monitor", "going for a walk", "afk"
 - Kukuroo by name
@@ -65,7 +65,7 @@ printf 'KUKUROO_ORIGIN=%s\nKUKUROO_SEND_TOKEN=%s\n' "$KUKUROO_ORIGIN" "$KUKUROO_
 ```
 
 A wrong token never reaches disk that way, and the user is asked once per machine rather than once per
-project. Say the file was written, in the same breath as the warm-up result — storing a credential is
+project. Say the file was written, in the same breath as the warm-up result. Storing a credential is
 never something to do quietly.
 
 A `401` means the token in that file is stale, which is what a rotation on another machine looks like
@@ -83,9 +83,10 @@ curl -fsS -X POST "$KUKUROO_ORIGIN/push/send" \
   -d '{"notification":{"title":"Kukuroo is wired up","body":"Notifications will arrive here.","tag":"kukuroo-warmup","navigate":"'"$KUKUROO_ORIGIN"'/"}}'
 ```
 
-A subscription dies silently: deleting the Home Screen icon destroys it and nothing reports that.
-So a promise made without a live test is a promise made on faith, and the warm-up is what turns it
-into a fact. Then disclose, in about two sentences — what is coming, when, and the one link:
+A subscription dies silently: deleting the Home Screen icon on iOS, or clearing site data in
+Firefox, destroys it and nothing reports that. So a promise made without a live test is a promise
+made on faith, and the warm-up is what turns it into a fact. Then disclose, in about two sentences,
+what is coming, when, and the one link:
 
 > I'll push the test result to your phone at 5pm, via Kukuroo. A warm-up notification just went out;
 > if it didn't arrive, your setup needs a look:
@@ -100,22 +101,22 @@ real work.
 
 ## 4. Arrange the delivery
 
-- **An event you are waiting on** — "when the tests finish", "when the deploy lands". No scheduling:
+- **An event you are waiting on:** "when the tests finish", "when the deploy lands". No scheduling:
   you are still here when it happens, so send it then.
-- **A time this session** — "at 5pm", "in 30 minutes". Use `CronCreate` with `recurring: false` and
+- **A time this session:** "at 5pm", "in 30 minutes". Use `CronCreate` with `recurring: false` and
   minute, hour, day-of-month and month all pinned. Disclose the catch in one clause, because it is
   the user's to plan around: the job lives in this session's memory and fires only while the session
   is idle, so closing Claude Code cancels it.
-- **A time beyond this session** — say plainly that a local agent cannot keep that promise, and that
+- **A time beyond this session:** say plainly that a local agent cannot keep that promise, and that
   the durable version is a Cron Trigger on the Worker itself.
 
 ## 5. Send, and read `delivered`
 
 The response is `{"delivered":N,"removed":N,"failures":[...]}`. **`"delivered":0` is a failure**: the
-request succeeded and nothing reached a phone, usually because no device is enrolled any more.
+request succeeded and nothing reached a device, usually because no device is enrolled any more.
 Report it as a failure. It is never a quiet success.
 
-Four rules for the payload itself, each one here because getting it wrong fails invisibly — the push
+Four rules for the payload itself, each one here because getting it wrong fails invisibly: the push
 service returns 201 and WebKit discards the message with no error anywhere:
 
 - `title` is required and non-empty. `navigate` is required and absolute. Defaulting `navigate` to
@@ -125,7 +126,7 @@ service returns 201 and WebKit discards the message with no error anywhere:
 - Write the title to be read alone, at a glance, by someone holding a phone: the outcome, not a
   label. "migration failed on users table", not "task update".
 - Keep secrets, tokens, and absolute paths out of `title` and `body`. A notification is read wherever
-  the phone is, including on a lock screen someone else can see.
+  the device is, including on a lock screen someone else can see.
 
 Receiving needs Safari (iOS 18.4+ opened from a Home Screen icon, or macOS Safari 18.5+) or
 Firefox 162+ (desktop or Android). Chrome and other Chromium browsers cannot receive these yet,

@@ -1,19 +1,19 @@
 ---
-description: When the user asks to be notified, pinged, or sent a status update on their phone, names a time they want to be told at, says they are stepping away from the monitor, or mentions Kukuroo, send the notification through their own Kukuroo Worker.
+description: When the user asks to be notified, pinged, or sent a status update on their phone or computer, names a time they want to be told at, says they are stepping away from the monitor, or mentions Kukuroo, send the notification through their own Kukuroo Worker.
 alwaysApply: false
 ---
 
-# Notifying the user on their phone
+# Notifying the user on their phone or computer
 
 Kukuroo is the user's own Web Push service on their own Cloudflare Worker. One authenticated POST puts
-a notification on their phone. Kukuroo is the pipe, not the errand: spend a line or two on it and get
-back to the work they asked for.
+a notification on their phone or computer. Kukuroo is the pipe, not the errand: spend a line or two
+on it and get back to the work they asked for.
 
 ## Send only when asked
 
 A push arrives on a lock screen wherever the user happens to be, so it is theirs to ask for: a
-notification on their phone, a time they want to be told at, a mention of stepping away or being afk,
-or Kukuroo by name. Work they are sitting there watching needs no notification.
+notification on their phone or computer, a time they want to be told at, a mention of stepping away
+or being afk, or Kukuroo by name. Work they are sitting there watching needs no notification.
 
 ## Find the endpoint
 
@@ -36,9 +36,9 @@ printf 'KUKUROO_ORIGIN=%s\nKUKUROO_SEND_TOKEN=%s\n' "$KUKUROO_ORIGIN" "$KUKUROO_
 
 Before committing to a notification later, send one now and say so in about two sentences: what is
 coming, when, and that if the warm-up did not arrive the setup needs a look
-(https://github.com/saiday/kukuroo#agents). A subscription dies silently — deleting the Home Screen
-icon destroys it and nothing reports that — so an untested promise is a promise made on faith. Warm up
-once per session.
+(https://github.com/saiday/kukuroo#agents). A subscription dies silently: deleting the Home Screen
+icon on iOS, or clearing site data in Firefox, destroys it and nothing reports that. So an untested
+promise is a promise made on faith. Warm up once per session.
 
 ## Send
 
@@ -50,8 +50,8 @@ curl -fsS -X POST "$KUKUROO_ORIGIN/push/send" \
   -d '{"notification":{"title":"tests green","body":"412 passed in 38s","tag":"ci","navigate":"'"$KUKUROO_ORIGIN"'/"}}'
 ```
 
-The response is `{"delivered":N,"removed":N,"failures":[]}`. **`"delivered":0` is a failure** — the
-request succeeded and nothing reached a phone, usually because no device is enrolled. Report it.
+The response is `{"delivered":N,"removed":N,"failures":[]}`. **`"delivered":0` is a failure**: the
+request succeeded and nothing reached a device, usually because no device is enrolled. Report it.
 
 Four payload rules, each here because getting it wrong fails invisibly: the push service returns 201
 and WebKit discards the message with no error anywhere.

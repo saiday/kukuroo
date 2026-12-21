@@ -1,8 +1,8 @@
 # Letting an agent notify you
 
-A Kukuroo deployment is one authenticated POST away from your phone, which makes it a
-natural thing for a coding agent to hold: you step away, and the work tells you when it is
-done. Two problems stand between those two facts, and this is how each is answered.
+A Kukuroo deployment is one authenticated POST away from your phone or computer, which
+makes it a natural thing for a coding agent to hold: you step away, and the work tells you
+when it is done. Two problems stand between those two facts, and this is how each is answered.
 
 **The agent does not know where to send, and cannot work it out.** It is in some other
 repository, on some other machine. The machine that sends notifications is not the machine
@@ -81,9 +81,9 @@ installed; it is one HTTP endpoint, and `curl` was always enough.
 ### It fires when you ask, and not otherwise
 
 The skill triggers on an explicit request: a notification or status update **on your
-phone**, a time you want to be told at, a mention of stepping away or being afk, or Kukuroo
-by name. It deliberately does not fire because the agent decided a task had run long
-enough to deserve a buzz.
+phone or computer**, a time you want to be told at, a mention of stepping away or being
+afk, or Kukuroo by name. It deliberately does not fire because the agent decided a task had
+run long enough to deserve a buzz.
 
 That narrowness is doing two jobs. A push arrives on a lock screen wherever you happen to
 be, so it is yours to ask for. And a skill that fires on a judgement call fires
@@ -104,8 +104,9 @@ Before committing to a notification later, the skill sends one now, and tells yo
 two sentences what is coming and that if the warm-up did not arrive your setup needs a
 look.
 
-This is not ceremony. Deleting a Home Screen icon destroys the subscription and nothing
-reports that; a device left in a drawer for a month is equally silent. As
+This is not ceremony. Deleting the Home Screen icon on iOS, or clearing site data in
+Firefox, destroys the subscription and nothing reports that; a device left in a drawer for
+a month is equally silent. As
 [the enrollment guide](create-pwa-and-subscribe-to-push.md) puts it, the absence of a
 message you were expecting is the only reliable signal that the channel has died. A promise
 made without a live test is a promise made on faith, and the cost of testing is one
@@ -118,7 +119,7 @@ it: the agent says the notification did not arrive and that the later one will n
 
 The response is `{"delivered":N,"removed":N,"failures":[]}`. `delivered` counts
 subscriptions the push service accepted the message for, so a zero means the request was
-fine and nothing reached a phone, usually because nothing is enrolled any more. The count
+fine and nothing reached a device, usually because nothing is enrolled any more. The count
 is in the response precisely so this cannot be read as success, and the skill is told to
 report it as the failure it is.
 

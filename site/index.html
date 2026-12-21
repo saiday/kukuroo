@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kukuroo: self-hosted web push worker for iOS</title>
-<meta name="description" content="A self-hosted web push worker that works on iOS. One Cloudflare Worker, your own keys, no app to build and no notification vendor in the middle.">
+<title>Kukuroo: self-hosted web push worker for Safari and Firefox</title>
+<meta name="description" content="A self-hosted web push worker for Safari on iPhone, iPad and Mac, and Firefox on desktop and Android. One Cloudflare Worker, your own keys, no app to build and no notification vendor in the middle.">
 
 <!-- Pages answers every path with this one file, so /anything is a soft 404 a
      search engine can index on its own. The canonical collapses them onto the root. -->
@@ -17,8 +17,8 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kukuroo">
 <meta property="og:url" content="https://kukuroo.cc/">
-<meta property="og:title" content="Kukuroo: self-hosted web push worker for iOS">
-<meta property="og:description" content="A self-hosted web push worker that works on iOS. One Cloudflare Worker, your own keys, no app to build and no notification vendor in the middle.">
+<meta property="og:title" content="Kukuroo: self-hosted web push worker for Safari and Firefox">
+<meta property="og:description" content="A self-hosted web push worker for Safari on iPhone, iPad and Mac, and Firefox on desktop and Android. One Cloudflare Worker, your own keys, no app to build and no notification vendor in the middle.">
 <meta property="og:image" content="https://kukuroo.cc/og.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -258,8 +258,9 @@
 <main>
   <div class="hero wrap">
     <div>
-      <h1>Self-hosted web push worker,<br><span class="quiet">works on iOS.</span></h1>
-      <p class="lede">A push endpoint you own, in one Cloudflare Worker.</p>
+      <h1>Self-hosted web push worker,<br><span class="quiet">works in Safari and Firefox.</span></h1>
+      <p class="lede">A push endpoint you own, in one Cloudflare Worker. It reaches
+      Safari on iPhone, iPad and Mac, and Firefox on desktop and Android.</p>
       <ul class="why">
         <li>Notifications you have to act on should not be buried in a Telegram
         channel, a Discord server, or email.</li>
@@ -268,7 +269,7 @@
       </ul>
       <div class="cta-row">
         <a class="btn solid" href="#install">Install Kukuroo</a>
-        <a class="btn ghost" href="https://demo.kukuroo.cc/" target="_blank" rel="noopener">Try it on your iPhone</a>
+        <a class="btn ghost" href="https://demo.kukuroo.cc/" target="_blank" rel="noopener">Try the demo</a>
       </div>
     </div>
 
@@ -319,8 +320,8 @@
       </div>
       <div class="punch">
         <b>No app to build.</b>
-        <p>iOS has rendered these natively since 18.4. No App Store, no $99 a
-        year for four words on a lock screen.</p>
+        <p>Safari on iOS 18.4+ and Firefox 162+ render these natively. No App
+        Store, no $99 a year for four words on a lock screen.</p>
       </div>
     </div>
   </section>
@@ -355,7 +356,7 @@
         <pre class="term-body"><span class="pmt">$ </span>npx kukuroo init my-push</pre>
       </div>
       <p class="caption">That's it. You now have a push server of your own. On
-      iPhone, open the printed URL in Safari, Add to Home Screen, and open it
+      iPhone or iPad, open the printed URL in Safari, Add to Home Screen, and open it
       from the icon (Apple's rule, once per device). On macOS Safari 18.5+ or
       Firefox 162+ (desktop or Android), open the URL in a normal tab.</p>
     </div>
@@ -381,7 +382,8 @@
         <li><b>Cloudflare Workers.</b> The only place it runs. No Docker image,
         no binary, no other host.</li>
         <li><b>Safari or Firefox 162+.</b> Declarative Web Push works in Safari
-        (iOS 18.4+, macOS Safari 18.5+) and Firefox 162+ (desktop and Android).
+        (iOS 18.4+, macOS Safari 18.5+) and Firefox 162+ (macOS, Linux, Windows
+        and Android).
         Other browsers are turned away at the enrollment page rather than left
         half working.</li>
         <li><b>On iOS 18.4 or later</b>, add the page to your Home Screen and

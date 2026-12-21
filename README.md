@@ -6,9 +6,9 @@ There is no server to keep alive, no notification vendor in the path, and no app
 you hold the keys, and the push service relays ciphertext it cannot read.
 
 Kukuroo uses **Declarative Web Push**, which works in Safari (iPhone or iPad on iOS 18.4+,
-macOS Safari 18.5+) and Firefox 162+ (desktop and Android). Chrome and other Chromium
-browsers cannot enroll yet. Sending works from anything that can make a request: curl, cron,
-CI, or a backend you already run.
+macOS Safari 18.5+) and Firefox 162+ (macOS, Linux, Windows and Android). Chrome and other
+Chromium browsers cannot enroll yet. Sending works from anything that can make a request:
+curl, cron, CI, or a backend you already run.
 
 ## Install
 
@@ -84,8 +84,8 @@ enroll on.
 
 ## Agent Skill
 
-Your coding agent can send these, which is most of the point of having a phone in the
-loop. For Claude Code that is a plugin, and this repository is its own marketplace:
+Your coding agent can send these, which is most of the point of having a phone or computer
+in the loop. For Claude Code that is a plugin, and this repository is its own marketplace:
 
 ```sh
 claude plugin marketplace add saiday/kukuroo

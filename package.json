@@ -1,7 +1,7 @@
 {
   "name": "kukuroo",
   "version": "0.2.0",
-  "description": "A Cloudflare Worker as your self-hosted Web Push service: iOS push notifications with no server, no vendor, no native app.",
+  "description": "Self-hosted Declarative Web Push on a Cloudflare Worker: notifications in Safari on iOS and macOS, and in Firefox on macOS, Linux, Windows and Android, with no server to keep alive, no vendor, and no native app.",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -53,6 +53,10 @@
     "declarative-web-push",
     "vapid",
     "ios",
+    "macos",
+    "android",
+    "safari",
+    "firefox",
     "pwa",
     "self-hosted",
     "serverless"
