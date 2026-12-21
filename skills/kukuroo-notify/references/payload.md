@@ -49,11 +49,13 @@ quietly.
 ## Members WebKit ignores
 
 These are in the W3C Notifications spec, are not implemented by WebKit, and are dropped without
-complaint. Kukuroo rejects them at build time instead, so a caller reaching for one hears about it:
+complaint on Safari. Kukuroo rejects them at build time so every accepted field works across
+supported browsers:
 
 `image`, `badge`, `vibrate`, `timestamp`, `renotify`, `requireInteraction`, `actions`
 
-Use `appBadge` for the number on the Home Screen icon; `badge` is a different, unimplemented thing.
+Use `appBadge` for the number on the Home Screen icon on Safari (Firefox 162+ ignores `appBadge`);
+`badge` is a different, unimplemented thing.
 
 ## Size
 
@@ -65,7 +67,7 @@ service accepts the message and it is never delivered. Keep `body` and `data` sm
 
 | Status | Body | What it means |
 |---|---|---|
-| 200 | `{"delivered":0,...}` | Request fine, nothing enrolled. Re-enroll: open the origin in Safari, Add to Home Screen, open from the icon. |
+| 200 | `{"delivered":0,...}` | Request fine, nothing enrolled. Re-enroll: on iOS, open the origin in Safari, Add to Home Screen, open from the icon; on macOS Safari 18.5+ or Firefox 162+ (desktop or Android), open in a normal tab. |
 | 400 | `{"error":"body must be JSON"}` | Malformed request body. |
 | 400 | `{"error":"notification.<field> ..."}` | Validation, and the message names the field and why. |
 | 401 | `{"error":"unauthorized"}` | Missing or stale bearer token. `kukuroo rotate send-token` replaces it, and the env file needs the new value. |
@@ -111,12 +113,16 @@ deliberately not restricted, since it legitimately points at a CDN.
 
 ## Receiving, in one paragraph
 
-Declarative Web Push has shipped only in Safari: iOS or iPadOS 18.4+, macOS Safari 18.5+. On iOS the
-page must be added to the Home Screen and opened **from the icon** — a normal Safari tab cannot
-subscribe, which is Apple's rule. There is no service worker; Safari 18.4 exposes
-`window.pushManager`, and WebKit renders the notification itself from the payload. Deleting the Home
-Screen icon destroys the subscription and nothing reports it, so the absence of a message you were
-expecting is the only reliable signal that the channel has died. Full detail:
+Declarative Web Push works in Safari (iOS or iPadOS 18.4+, macOS Safari 18.5+) and Firefox 162+
+(desktop and Android). On iOS the page must be added to the Home Screen and opened **from the
+icon**; a normal Safari tab cannot subscribe, which is Apple's rule. macOS Safari 18.5+ and
+Firefox 162+ (desktop and Android) enroll directly from a normal tab (avoid Firefox Private
+Browsing, where permissions and site data do not persist). There is no service worker: both
+browsers expose `window.pushManager` and render the notification natively from the payload.
+Deleting the Home Screen icon on iOS or clearing site data in Firefox destroys the subscription
+silently, so the absence of a message you were expecting is the only reliable signal that the
+channel has died. On desktop Firefox, notifications arrive only while the browser is running
+(messages sent while closed appear on next launch if still within `ttl`). Full detail:
 [docs/create-pwa-and-subscribe-to-push.md](https://github.com/saiday/kukuroo/blob/main/docs/create-pwa-and-subscribe-to-push.md).
 
 ## Device ceiling

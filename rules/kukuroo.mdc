@@ -64,9 +64,11 @@ and WebKit discards the message with no error anywhere.
   table", not "task update".
 - Keep secrets, tokens, and absolute paths out of `title` and `body`. A lock screen is not private.
 
-`image`, `badge`, `vibrate`, `timestamp`, `renotify`, `requireInteraction` and `actions` are rejected:
-WebKit does not implement them. Use `appBadge` for the Home Screen number. The JSON budget is about
-3900 bytes, and going over means the message is accepted and never delivered.
+`image`, `badge`, `vibrate`, `timestamp`, `renotify`, `requireInteraction` and `actions` are rejected
+at build time so every accepted field works across supported browsers (WebKit does not implement
+them). Use `appBadge` for the Home Screen number on Safari (Firefox 162+ ignores it). The JSON
+budget is about 3900 bytes, and going over means the message is accepted and never delivered.
 
-Receiving needs Safari on iOS 18.4+ or macOS 18.5+, opened from a Home Screen icon. Chrome, Firefox
-and Android cannot receive these at all, which answers most reports of a notification never arriving.
+Receiving needs Safari (iOS 18.4+ opened from a Home Screen icon, or macOS Safari 18.5+) or
+Firefox 162+ (desktop or Android). Chrome and other Chromium browsers cannot receive these yet,
+which answers most reports of a notification never arriving.

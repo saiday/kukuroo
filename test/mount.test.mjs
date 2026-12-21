@@ -341,6 +341,12 @@ const openPage = await (await openKukuroo.handle(req("/push/enroll"), openEnv)).
 ok("the open enrollment page has no code field to type into", !openPage.includes('id="invite"'));
 const gatedPage = await (await kukuroo.handle(req("/push/enroll"), env)).text();
 ok("the gated enrollment page still asks for one", gatedPage.includes('id="invite"'));
+ok("the unsupported-browser screen names Safari and Firefox 162+",
+  gatedPage.includes("Safari 18.4+ on iPhone or iPad, Safari 18.5+ on a Mac") &&
+  gatedPage.includes("Firefox 162+ on desktop or Android"));
+ok("the enrollment page keeps Home Screen gating scoped to iOS and feature-detects pushManager",
+  gatedPage.includes("if (iOS && !installed)") &&
+  gatedPage.includes('!("pushManager" in window)'));
 
 // What iOS writes under the Home Screen icon. It is read every day after
 // enrollment, on a screen beside other apps, so it has to name the deployment

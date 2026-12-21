@@ -151,6 +151,8 @@ ok("all three secrets go up in the one call",
     "KUKUROO_INVITE_CODE,KUKUROO_SEND_TOKEN,KUKUROO_VAPID_PRIVATE");
 
 ok("the deploy happened and said so", wd.output.includes("Done, and deployed."));
+ok("the setup summary mentions Firefox 162+ alongside Safari",
+  wd.output.includes("Firefox 162+") && wd.output.includes("Add to Home Screen"));
 
 // The headline block, by label rather than by counting the spaces after it: the
 // gap is padding to the widest label in the table, so spelling one of them

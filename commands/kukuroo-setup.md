@@ -67,10 +67,11 @@ you wrote. Then say that "ping me on my phone when this is done" now works in an
 
 Read the response rather than the exit code:
 
-- `"delivered":1` or more — done.
-- `"delivered":0` — the request was fine and no device is enrolled. Nothing gets stored. The fix is
-  enrollment, not config: open the origin in Safari on the phone, Add to Home Screen, open it **from
-  the icon**, and allow notifications. A Safari tab cannot subscribe on iOS.
-- `401` — the token is wrong, or has been rotated on the machine that holds the credentials file.
+- `"delivered":1` or more: done.
+- `"delivered":0`: the request was fine and no device is enrolled. Nothing gets stored. The fix is
+  enrollment, not config: on iOS, open the origin in Safari, Add to Home Screen, open it **from the
+  icon**, and allow notifications (a Safari tab cannot subscribe on iOS). On macOS Safari 18.5+ or
+  Firefox 162+ (desktop or Android), open the origin in a normal tab and allow notifications.
+- `401`: the token is wrong, or has been rotated on the machine that holds the credentials file.
   Nothing gets stored; ask for the current one.
-- Connection refused or a 404 HTML page — the origin is wrong, or the Worker is not deployed there.
+- Connection refused or a 404 HTML page: the origin is wrong, or the Worker is not deployed there.

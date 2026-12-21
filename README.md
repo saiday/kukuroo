@@ -5,10 +5,10 @@ Your own Web Push service, on a Cloudflare Worker.
 There is no server to keep alive, no notification vendor in the path, and no app to install:
 you hold the keys, and the push service relays ciphertext it cannot read.
 
-Kukuroo uses **Declarative Web Push**, which so far has only shipped in Safari, so receiving
-needs an iPhone or iPad on iOS 18.4+, or macOS Safari 18.5+. Chrome, Firefox, and Android
-cannot enroll. Sending works from anything that can make a request: curl, cron, CI, or a
-backend you already run.
+Kukuroo uses **Declarative Web Push**, which works in Safari (iPhone or iPad on iOS 18.4+,
+macOS Safari 18.5+) and Firefox 162+ (desktop and Android). Chrome and other Chromium
+browsers cannot enroll yet. Sending works from anything that can make a request: curl, cron,
+CI, or a backend you already run.
 
 ## Install
 
@@ -21,10 +21,11 @@ and deploys. One answer is irreversible: where devices enroll, a `workers.dev` a
 domain you have on Cloudflare, fixed once a device has enrolled. Back up
 `my-push/kukuroo.credentials.json`, the only copy of your keys.
 
-On the device: open that origin in Safari, **Add to Home Screen**, and open it **from the
-icon** to allow notifications. A Safari tab does not work on iOS; [the enrollment
-guide](docs/create-pwa-and-subscribe-to-push.md) has the rest. From then on, a notification
-is one request:
+On iPhone or iPad: open that origin in Safari, **Add to Home Screen**, and open it **from
+the icon** to allow notifications (a Safari tab does not work on iOS). On macOS Safari 18.5+
+or Firefox 162+ (desktop or Android), open that origin directly in a normal tab and allow
+notifications. [The enrollment guide](docs/create-pwa-and-subscribe-to-push.md) has the
+rest. From then on, a notification is one request:
 
 ```sh
 curl -X POST https://push.example.com/push/send \

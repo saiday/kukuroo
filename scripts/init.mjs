@@ -465,9 +465,9 @@ const QUESTIONS = {
     label: "Front end",
     question: "Use the bundled front end?",
     body:
-      "Something has to serve the page a phone opens in Safari, adds to the Home Screen, " +
-      "and enrolls from. Kukuroo can be that page, or it can stay an API and let a page of " +
-      "yours do it. Sets `standalone` on mountKukuroo().",
+      "Something has to serve the page a device opens and enrolls from (in Safari on " +
+      "iOS/macOS, or Firefox 162+ on desktop or Android). Kukuroo can be that page, or " +
+      "it can stay an API and let a page of yours do it. Sets `standalone` on mountKukuroo().",
     choices: [
       {
         label: "Yes, serve the bundled page",
@@ -1219,15 +1219,17 @@ async function standaloneSetup(dir, answers, { shouldDeploy, link }) {
 
   steps.push(
     answers.frontEnd
-      ? `Enroll your phone.
+      ? `Enroll a device.
 
-   Open the enrollment page in Safari, Add to Home Screen, open it from the icon,
-   and allow notifications. Enrolling from a Safari tab does not work; that is
-   Apple's rule, not ours.`
+   On iPhone or iPad: open the enrollment page in Safari, Add to Home Screen,
+   open it from the icon, and allow notifications (a Safari tab cannot subscribe
+   on iOS). On macOS Safari 18.5+ or Firefox 162+ (desktop or Android), open it
+   directly in a normal tab and allow notifications.`
       : `Enroll a device from your own page.
 
    On iOS it has to be added to the Home Screen and opened from the icon first; a
-   Safari tab cannot subscribe.`,
+   Safari tab cannot subscribe. macOS Safari 18.5+ and Firefox 162+ (desktop or
+   Android) enroll directly from a normal tab.`,
   );
 
   const origin = liveOrigin ?? "https://<your origin>";

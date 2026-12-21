@@ -127,9 +127,9 @@ service returns 201 and WebKit discards the message with no error anywhere:
 - Keep secrets, tokens, and absolute paths out of `title` and `body`. A notification is read wherever
   the phone is, including on a lock screen someone else can see.
 
-Receiving needs Safari on iOS 18.4+ or macOS 18.5+, opened from a Home Screen icon. Chrome, Firefox,
-and Android cannot receive these at all, which answers most reports that a notification never showed
-up.
+Receiving needs Safari (iOS 18.4+ opened from a Home Screen icon, or macOS Safari 18.5+) or
+Firefox 162+ (desktop or Android). Chrome and other Chromium browsers cannot receive these yet,
+which answers most reports that a notification never showed up.
 
 The full field list, the members WebKit ignores, the size budget, sending from inside a Worker, and a
 status-code table are in [references/payload.md](references/payload.md).

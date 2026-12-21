@@ -168,7 +168,7 @@ ${vars}
  */
 export function workerSource({ frontEnd, requireInvite }) {
   const enrolRoute = frontEnd
-    ? " *   GET  /push/enroll      the enrollment page you add to your Home Screen\n"
+    ? " *   GET  /push/enroll      the enrollment page devices enroll from\n"
     : "";
   const subscribeGate = requireInvite
     ? " *   POST /push/subscribe   invite-gated"
@@ -263,7 +263,7 @@ own origin, which is where a notification tap should land anyway.`
     : `You said you would serve your own enrollment UI. It needs two calls:
 GET /push/public-key for the VAPID key, then POST /push/subscribe with what
 \`pushManager.subscribe()\` handed back${requireInvite ? ' and an "invite" field' : ""}.
-src/enroll-page.ts in this package is the fifteen lines of client JS to copy.
+src/enroll-page.ts in this package has the client JS to copy.
 On iOS the page must carry the installability metadata, because a subscription
 only exists once it has been added to the Home Screen and opened from the icon.`;
 

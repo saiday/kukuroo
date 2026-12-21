@@ -153,8 +153,8 @@ ok("a way back is advertised once there is one",
 {
   const specimens = [
     { question: "Use the bundled front end?",
-      body: "Something has to serve the page a phone opens in Safari, adds to the Home " +
-        "Screen, and enrolls from.", choices, cursor: 0 },
+      body: "Something has to serve the page a device opens and enrolls from (in Safari on " +
+        "iOS/macOS, or Firefox 162+ on desktop or Android).", choices, cursor: 0 },
     { question: "Which hostname?", body: "No scheme, no path, no port.",
       value: "a-very-long-unbreakable-hostname-nobody-would-actually-type.example.com",
       error: "that does not look like a hostname." },
