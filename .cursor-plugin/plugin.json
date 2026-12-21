@@ -1,6 +1,6 @@
 {
   "name": "kukuroo",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Notify the user on their own phone or computer, through their own Kukuroo Worker: a self-hosted Web Push service on Cloudflare that reaches Safari on iOS and macOS and Firefox on desktop and Android, with no vendor in the path",
   "author": {
     "name": "Saiday",
