@@ -48,7 +48,7 @@ device is still enrolled.
 curl -fsS -X POST "$KUKUROO_ORIGIN/push/send" \
   -H "authorization: Bearer $KUKUROO_SEND_TOKEN" \
   -H 'content-type: application/json' \
-  -d '{"notification":{"title":"Kukuroo is wired up","body":"Your agents can reach this phone.","tag":"kukuroo-warmup","navigate":"'"$KUKUROO_ORIGIN"'/"}}'
+  -d '{"notification":{"title":"Kukuroo is wired up","body":"Your agents can reach this device.","tag":"kukuroo-warmup","navigate":"'"$KUKUROO_ORIGIN"'/"}}'
 ```
 
 Write the env file **only** once the response says `delivered` above zero, so a wrong token never
