@@ -158,8 +158,8 @@ path. The [API section of the README](../README.md#api) is the same contract for
 
 | What you see | What it is |
 |---|---|
-| `"delivered":0` | Nothing enrolled. Open the origin in Safari on the phone, Add to Home Screen, open it **from the icon**, allow notifications. A Safari tab cannot subscribe on iOS. |
+| `"delivered":0` | Nothing enrolled. On iOS, open the origin in Safari, Add to Home Screen, open it **from the icon**, and allow notifications (a Safari tab cannot subscribe on iOS). On macOS Safari 18.5+ or Firefox 162+ (desktop or Android), open it in a normal tab and allow notifications. |
 | `401 unauthorized` | The cached token is stale, usually rotated on the machine holding the credentials file. The agent asks for the current one and overwrites the cache. |
-| `delivered` is 1 and no banner | Almost always Chrome, Firefox, or Android, none of which can receive these. Otherwise check that the icon still exists on the Home Screen. |
+| `delivered` is 1 and no banner | Check OS notification permissions and Focus / Do Not Disturb for Safari or Firefox (including Android battery/notification settings). On desktop Firefox, notifications only arrive while the browser is running (messages sent while closed appear on next launch only if within `ttl`, default 4 hours). Otherwise check that the enrolled device is still active and has not had its iOS Home Screen icon deleted or Firefox site data cleared. |
 | The agent never offers | The skill did not trigger. Say "on my phone" or "via Kukuroo" and it will; `/kukuroo-setup` also confirms the plugin is installed and the endpoint reachable. |
 | A 404 HTML page | Wrong origin, or the Worker is not deployed there. |

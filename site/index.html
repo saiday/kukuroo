@@ -354,9 +354,10 @@
         <div class="term-bar"><span class="dots" aria-hidden="true"></span><span class="title">bash</span></div>
         <pre class="term-body"><span class="pmt">$ </span>npx kukuroo init my-push</pre>
       </div>
-      <p class="caption">That's it. You now have a push server of your own. Open
-      the printed URL in Safari on your iPhone, Add to Home Screen, and open it
-      from the icon. Apple's rule, once per device.</p>
+      <p class="caption">That's it. You now have a push server of your own. On
+      iPhone, open the printed URL in Safari, Add to Home Screen, and open it
+      from the icon (Apple's rule, once per device). On macOS Safari 18.5+ or
+      Firefox 162+ (desktop or Android), open the URL in a normal tab.</p>
     </div>
   </section>
 
@@ -379,13 +380,14 @@
       <ul class="spec">
         <li><b>Cloudflare Workers.</b> The only place it runs. No Docker image,
         no binary, no other host.</li>
-        <li><b>Safari.</b> Declarative Web Push has shipped nowhere else yet.
+        <li><b>Safari or Firefox 162+.</b> Declarative Web Push works in Safari
+        (iOS 18.4+, macOS Safari 18.5+) and Firefox 162+ (desktop and Android).
         Other browsers are turned away at the enrollment page rather than left
         half working.</li>
-        <li><b>iOS 18.4 or later</b>, with the page on your Home Screen and
-        opened from the icon. A Safari tab will not do, and that is Apple's rule
-        rather than ours. macOS Safari 18.5 receives too, if you can think of a
-        reason to want it.</li>
+        <li><b>On iOS 18.4 or later</b>, add the page to your Home Screen and
+        open it from the icon. A Safari tab will not do, and that is Apple's rule
+        rather than ours. macOS Safari 18.5+ and Firefox 162+ (desktop and
+        Android) enroll directly from a normal tab.</li>
         <li><b>A Cloudflare account.</b> Push and Workers suit each other
         unusually well, and the free plan carries a personal setup without
         noticing: 50 devices per send, 100,000 requests a day. If it ever grows

@@ -257,12 +257,12 @@ if (iOS && !installed) {
     mark: "blocked",
     title: "This browser cannot enroll",
     // What to do instead, and nothing else. The version numbers earn their place
-    // because without them an old Safari reads "use Safari" while already being
-    // Safari; the Home Screen step does not, because it is what the screen above
-    // says at the moment it applies, to somebody who has already got there.
-    body: "Open this page in Safari, on an iPhone or iPad running iOS 18.4 or later, " +
-      "or on a Mac running Safari 18.5 or later. No other browser can receive these " +
-      "notifications yet.",
+    // because without them an old browser reads "use Safari or Firefox" while
+    // already being one; the Home Screen step does not, because it is what the
+    // screen above says at the moment it applies, to somebody who has already got
+    // there.
+    body: "Open this page in Safari 18.4+ on iPhone or iPad, Safari 18.5+ on a Mac, " +
+      "or Firefox 162+ on desktop or Android.",
   });
 } else {
   // Whether this device is already enrolled is the one thing this page cannot

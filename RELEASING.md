@@ -125,8 +125,10 @@ npm i && npx wrangler dev --port 8787 --local
 agent-browser open http://localhost:8787/push/enroll
 ```
 
-- [ ] In a non-Safari browser the page says it cannot enroll and names the versions that can
-      (iOS 18.4+, macOS Safari 18.5+). It must refuse honestly rather than half-work.
+- [ ] In a browser without `window.pushManager` (for example, Chrome) the page says it
+      cannot enroll and names the versions that can (Safari 18.4+ on iPhone or iPad, Safari
+      18.5+ on a Mac, Firefox 162+ on desktop or Android). It must refuse honestly rather
+      than half-work.
 - [ ] Renders correctly at a phone viewport (390x844). This is the only viewport that matters.
 - [ ] No console errors, no failed requests.
 - [ ] Every page under `site/` (`index.html`, `about/index.html`) renders at 1280 and at 390
@@ -151,6 +153,9 @@ automated: it needs a permission prompt answered by a person.
       icon**, allow notifications, enter the invite code.
 - [ ] `POST /push/send` and confirm the notification appears on the lock screen.
 - [ ] Tap it and confirm it lands inside the installed app, not a browser tab.
+- [ ] On Firefox 162+ (desktop and Android), open the origin in a normal tab, allow
+      notifications, enter the invite code, confirm `POST /push/send` delivers a native
+      notification, and confirm clicking/tapping it opens `navigate`.
 
 Skipping this because the unit tests are green is how a release ships an encryption or VAPID
 regression that every local check passes.
